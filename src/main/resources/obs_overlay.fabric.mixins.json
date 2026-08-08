@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "package": "me.zziger.obsoverlay.fabric.mixin",
+  "compatibilityLevel": "${java}",
+  "minVersion": "0.8",
+  "client": [
+    "GameRendererMixin"
+  ],
+  "mixins": [
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

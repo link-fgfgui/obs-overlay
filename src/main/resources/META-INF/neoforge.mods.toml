@@ -1,0 +1,38 @@
+license = "MIT"
+modLoader = "javafml"
+loaderVersion = "[4,)"
+
+[[mods]]
+modId = "${id}"
+displayName = "${name}"
+version = "${version}"
+authors = "zziger"
+description = "Hide HUD elements from OBS stream by making them an overlay."
+logoFile = "assets/obs_overlay/icon.png"
+
+[[mixins]]
+config = "obs_overlay.mixins.json"
+
+[[mixins]]
+config = "obs_overlay.neoforge.mixins.json"
+
+[[dependencies.${id}]]
+modId = "minecraft"
+type = "required"
+versionRange = "${minecraft}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.${id}]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.4,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.${id}]]
+modId = "cloth_config"
+type = "required"
+versionRange = "[17.0.144,)"
+ordering = "AFTER"
+side = "BOTH"

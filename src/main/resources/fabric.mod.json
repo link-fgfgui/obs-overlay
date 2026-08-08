@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "${id}",
+  "version": "${version}",
+  "name": "${name}",
+  "description": "Hide HUD elements from OBS stream by making them an overlay.",
+  "authors": [
+    "zziger"
+  ],
+  "contact": {
+    "homepage": "https://modrinth.com/mod/obs-overlay",
+    "sources": "https://github.com/zziger/obs-overlay",
+    "issues": "https://github.com/zziger/obs-overlay/issues"
+  },
+  "license": "MIT",
+  "icon": "assets/obs_overlay/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "me.zziger.obsoverlay.fabric.OBSOverlayFabricClient"
+    ],
+    "modmenu": [
+      "me.zziger.obsoverlay.fabric.ModMenuIntegration"
+    ]
+  },
+  "custom": {
+    "modmenu": {
+      "links": {
+        "Modrinth": "https://modrinth.com/mod/obs-overlay",
+        "CurseForge": "https://www.curseforge.com/minecraft/mc-mods/obs-overlay"
+      }
+    }
+  },
+  "mixins": [
+    "obs_overlay.mixins.json",
+    "obs_overlay.fabric.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.14",
+    "minecraft": "${minecraft}",
+    "java": ">=21",
+    "cloth-config": ">=17.0.144",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "modmenu": "*"
+  }
+}

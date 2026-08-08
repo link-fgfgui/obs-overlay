@@ -1,0 +1,26 @@
+# See https://stonecutter.kikugie.dev/wiki/config/properties#centralized-properties
+mod.id = "obs_overlay"
+mod.name = "OBS Overlay"
+mod.group = "me.zziger.obsoverlay"
+mod.version = "2.0.0-beta.3"
+
+deps.fabric_loader = "0.16.14"
+deps.cloth_config = "17.0.144"
+deps.modmenu = "13.0.3"
+deps.immediatelyfast = "1.8.1+1.21.4"
+loomx.loom_version = "1.17-SNAPSHOT"
+
+["1.21.4"]
+# List of releases to be marked compatible on Modrinth/Curseforge
+mod.mc_releases = ["1.21.4"]
+
+
+[fabric."1.21.4"]
+# Mod compatibility range in fabric.mod.json/neoforge.mods.toml
+mod.mc_compat = "~1.21.4"
+deps.fabric_api = "0.119.3+1.21.4"
+
+
+[neoforge."1.21.4"]
+mod.mc_compat = "[1.21.4,)"
+deps.neo_loader = "21.4.142"
