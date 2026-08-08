@@ -8,6 +8,7 @@ deps.fabric_loader = "0.16.14"
 deps.cloth_config = "17.0.144"
 deps.modmenu = "13.0.3"
 deps.immediatelyfast = "1.8.1+1.21.4"
+deps.jna = "5.15.0"
 loomx.loom_version = "1.17-SNAPSHOT"
 
 ["1.21.4"]

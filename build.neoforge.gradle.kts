@@ -31,6 +31,11 @@ repositories {
 
 dependencies {
     implementation("me.shedaniel.cloth:cloth-config-neoforge:${property("deps.cloth_config")}")
+
+    // JNA is required by the native hook (MinHook on Windows, libMinHook.so on
+    // Linux). Declared explicitly so it does not silently rely on Minecraft's
+    // own transitive JNA (via com.mojang:text2speech).
+    implementation("net.java.dev.jna:jna:${property("deps.jna")}")
 }
 
 neoForge {
