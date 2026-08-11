@@ -11,7 +11,7 @@
 ## Installation
 
 This mod is **client-only**.\
-At the moment only **Windows** is supported.
+Supports **Windows** (x64/x86) and **Linux** (x86_64).
 
 ### Dependencies
 
