@@ -16,4 +16,8 @@ dependencies {
     }
 
     modCompileOnlyApi("maven.modrinth:immediatelyfast:$rootProject.immediatelyfast_version-fabric")
+
+    // @Local sugar for capturing locals in @Inject handlers (compile-time only, no runtime dep)
+    compileOnly "io.github.llamalad7:mixinextras-common:0.5.0"
+    annotationProcessor "io.github.llamalad7:mixinextras-common:0.5.0"
 }

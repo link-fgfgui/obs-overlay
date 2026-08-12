@@ -9,17 +9,16 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.render.RenderTickCounter;
 import net.minecraft.util.Identifier;
+import com.llamalad7.mixinextras.sugar.Local;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.spongepowered.asm.mixin.injection.callback.LocalCapture;
 
 @Mixin(GameRenderer.class)
 public class GameRendererMixin {
-    @Redirect(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/DrawContext;draw()V"))
-    private void renderTestIcon(DrawContext instance) {
+    @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/DrawContext;draw()V"))
+    private void renderTestIcon(CallbackInfo ci, @Local DrawContext instance) {
         if (OBSOverlayConfig.get().showTestIcon && OBSOverlay.libraryInitialized) {
             OverlayRenderer.beginDraw();
             try {
@@ -28,6 +27,5 @@ public class GameRendererMixin {
             }
             OverlayRenderer.endDraw();
         }
-        instance.draw();
     }
 }
