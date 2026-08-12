@@ -67,25 +67,44 @@ int MH_CreateHook(void *pTarget, void *pDetour, void **ppOriginal)
         return -1;
 
     h->target = pTarget;
-    h->fh = funchook_create();
-    if (!h->fh) {
-        free(h);
-        return -1;
-    }
 
     /* funchook_prepare rewrites *pTargetFunc to point at the original
      * (trampoline). Nothing is patched yet, so the observable behaviour of the
-     * target is unchanged until MH_EnableHook() -> funchook_install(). */
+     * target is unchanged until MH_EnableHook() -> funchook_install().
+     *
+     * The trampoline needs a free page within +/-2GB of the target. Hosts that
+     * churn the address space (the JVM: JIT code cache, heap reservations) can
+     * steal the free gap funchook found between its maps scan and the mmap,
+     * producing FUNCHOOK_ERROR_MEMORY_ALLOCATION ("Failed to allocate memory in
+     * unused regions"). Retrying with backoff lets such transient states
+     * settle and lands the hook reliably.
+     */
     void *target = pTarget;
-    int rc = funchook_prepare(h->fh, &target, pDetour);
+    int rc = FUNCHOOK_ERROR_MEMORY_ALLOCATION;
+    for (int attempt = 0; attempt < 4; attempt++) {
+        h->fh = funchook_create();
+        if (!h->fh) {
+            free(h);
+            return -1;
+        }
+        rc = funchook_prepare(h->fh, &target, pDetour);
+        if (rc == 0)
+            break;
+        funchook_destroy(h->fh);
+        h->fh = NULL;
+        if (attempt < 3) {
+            struct timespec ts = { 0, 10L * 1000L * 1000L * (attempt + 1) };
+            nanosleep(&ts, NULL);
+        }
+    }
     if (rc != 0) {
         fprintf(stderr, "overlay: funchook_prepare(%p) failed (%d)%s%s\n",
                 pTarget, rc,
                 rc == FUNCHOOK_ERROR_DISASSEMBLY ? " disassembly" :
                 rc == FUNCHOOK_ERROR_TOO_SHORT_INSTRUCTIONS ? " too-short-insns" :
-                rc == FUNCHOOK_ERROR_NO_SPACE_NEAR_TARGET_ADDR ? " no-near-space" : "",
+                rc == FUNCHOOK_ERROR_NO_SPACE_NEAR_TARGET_ADDR ? " no-near-space" :
+                rc == FUNCHOOK_ERROR_MEMORY_ALLOCATION ? " no-space" : "",
                 h->fh ? funchook_error_message(h->fh) : "");
-        funchook_destroy(h->fh);
         free(h);
         return rc;
     }

@@ -211,7 +211,7 @@ public class OverlayHook {
             };
             retainedCallbacks.add(callback);
 
-            int rc = minhook.MH_CreateHook(target.address, callback, reference);
+            int rc = createHookWithRetry(minhook, target, callback, reference);
             if (rc != 0) {
                 OBSOverlay.LOGGER.warn("Skipping hook on {} (MH_CreateHook returned {})", target.name, rc);
                 continue;
@@ -219,6 +219,34 @@ public class OverlayHook {
             minhook.MH_EnableHook(target.address);
             OBSOverlay.LOGGER.info("Hooked {}", target.name);
         }
+    }
+
+    /**
+     * funchook (the backing engine of the Linux MinHook shim) needs a free page
+     * within ±2GB of the target to hold the trampoline. The JVM churns its
+     * address space (JIT code cache, heap reservations) constantly, so the gap
+     * it scans in /proc/self/maps can vanish between the scan and the mmap —
+     * the exact "Failed to allocate memory in unused regions" we see in the
+     * logs. Retrying lets the transient state settle and usually succeeds.
+     */
+    private static int createHookWithRetry(MinHookLinux minhook, SwapTarget target,
+                                           MinHookLinux.SwapBuffers callback, PointerByReference reference) {
+        int rc = minhook.MH_CreateHook(target.address, callback, reference);
+        if (rc == 0) return 0;
+        for (int attempt = 1; attempt <= 5; attempt++) {
+            try {
+                Thread.sleep(200L * attempt);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return rc;
+            }
+            rc = minhook.MH_CreateHook(target.address, callback, reference);
+            if (rc == 0) {
+                OBSOverlay.LOGGER.info("Hooked {} after retry attempt {}", target.name, attempt);
+                return 0;
+            }
+        }
+        return rc;
     }
 
     private record SwapTarget(Pointer address, boolean glx, String name) {
@@ -265,6 +293,13 @@ public class OverlayHook {
                 true, "glXSwapBuffers(real)");
         addTarget(targets, seen, resolveGlxReal("libGLX.so.0", "glXSwapBuffersMscOML"),
                 true, "glXSwapBuffersMscOML(real)");
+
+        // 2b) The same consideration for EGL: hook the flat dlsym-resolved
+        //     eglSwapBuffers (what GLFW/EGL actually call) next to the on-disk
+        //     .dynsym scan below. If a capture shim interposes it, the address
+        //     lands inside the shim and step 4 drops it again.
+        addTarget(targets, seen, resolveSymbol("libEGL.so.1", "eglSwapBuffers"),
+                false, "eglSwapBuffers(dlsym)");
 
         // 3) The deterministic route that CANNOT be seized by the interposer:
         //    parse the .dynsym of the actual GL driver libraries that are
